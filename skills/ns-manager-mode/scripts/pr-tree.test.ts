@@ -51,15 +51,23 @@ describe("pr-tree", () => {
 			pullRequests = [
 				buildPullRequest({
 					number: 1,
-					labels: ["🥞 stacked", "🧪 needs testing"],
+					labels: ["🥞 stacked", "👀 review requested"],
 					isDraft: true,
 				}),
 			];
 
 			assert.equal(
 				lines(runTree(pullRequests))[1],
-				"└─ ● #1 feat/one                                 🧪 🥞 📝",
+				"└─ ● #1 feat/one                                 👀 🥞 📝",
 			);
+		});
+
+		it("shows the needs testing label as its emoji", () => {
+			pullRequests = [
+				buildPullRequest({ number: 1, labels: ["🧪 needs testing"] }),
+			];
+
+			assert.match(lines(runTree(pullRequests))[1], /🧪$/);
 		});
 
 		it("marks conflicting and unknown PRs", () => {
