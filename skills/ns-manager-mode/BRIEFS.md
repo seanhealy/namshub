@@ -54,7 +54,8 @@ the agent can't miss them.
 - Never print env values.
 - Labels and draft state are the manager's. Don't post on GitHub unless this
   brief says to.
-- Report short: PR number, shas, what was checked, the judgement calls.
+- Report short: PR number, shas, what was checked, what you couldn't test,
+  the judgement calls.
 - Non-trivial work: send the plan first (what exists, does it need to exist,
   the smallest version). No code until The Operator has seen it.
 - Build only what this brief names. Anything extra, and any edge case you
