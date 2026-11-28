@@ -124,9 +124,7 @@ function setState(pullRequest: PullRequest, state: State) {
 	if (pullRequest.state !== "OPEN") {
 		fail(`#${pullRequest.number} is ${pullRequest.state.toLowerCase()}`);
 	}
-	const { label: definition, draft } = state;
-	const labelName = definition.name;
-	const label = findOrCreateLabel(pullRequest, definition);
+	const { label, draft } = state;
 
 	if (draft === true && !pullRequest.isDraft) {
 		convertToDraft(pullRequest.id);
@@ -134,18 +132,20 @@ function setState(pullRequest: PullRequest, state: State) {
 		markReady(pullRequest.id);
 	}
 
+	const repositoryLabel = findOrCreateLabel(pullRequest, label);
+
 	const stale = pullRequest.labels.filter(
-		(current) => current.name !== labelName && STATE_LABELS.has(current.name),
+		(current) => current.name !== label.name && STATE_LABELS.has(current.name),
 	);
 	if (stale.length) {
 		removeLabels(
 			pullRequest.id,
-			stale.map((label) => label.id),
+			stale.map((current) => current.id),
 		);
 	}
 
-	if (!pullRequest.labels.some((current) => current.name === labelName)) {
-		addLabels(pullRequest.id, [label.id]);
+	if (!pullRequest.labels.some((current) => current.name === label.name)) {
+		addLabels(pullRequest.id, [repositoryLabel.id]);
 	}
 }
 

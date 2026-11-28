@@ -35,8 +35,8 @@ default branch and `👣️ feature` on PRs whose head starts with `feature/`. I
 refuses closed and merged PRs.
 
 A label the repo lacks is created from its entry in `labels.ts` (name, colour,
-description) before it is used, so its writes are those labels, the labels
-it creates, and draft status.
+description) before it is used. Its writes are state, stacked and feature
+labels, creating those labels, and draft status.
 
 ## pr-tree
 
