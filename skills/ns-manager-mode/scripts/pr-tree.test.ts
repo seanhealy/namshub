@@ -11,7 +11,7 @@ const SCRIPT = join(import.meta.dirname, "pr-tree.ts");
 
 const LEGEND = [
 	"● mergeable · ✕ conflicting · ⭘ unknown",
-	"🚧 working · 🔍 self review · 🤔 needs decision · ⛔ blocked · 👀 review requested · ✅ approved · 🥞 stacked · 👣️ feature · 📝 draft",
+	"🚧 working · 🔍 self review · 🤔 needs decision · 🧪 needs testing · ⛔ blocked · 👀 review requested · ✅ approved · 🥞 stacked · 👣️ feature · 📝 draft",
 ];
 
 describe("pr-tree", () => {
@@ -51,14 +51,14 @@ describe("pr-tree", () => {
 			pullRequests = [
 				buildPullRequest({
 					number: 1,
-					labels: ["🥞 stacked", "👀 review requested"],
+					labels: ["🥞 stacked", "🧪 needs testing"],
 					isDraft: true,
 				}),
 			];
 
 			assert.equal(
 				lines(runTree(pullRequests))[1],
-				"└─ ● #1 feat/one                                 👀 🥞 📝",
+				"└─ ● #1 feat/one                                 🧪 🥞 📝",
 			);
 		});
 

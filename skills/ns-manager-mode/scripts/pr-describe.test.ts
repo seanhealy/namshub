@@ -46,7 +46,7 @@ main
 
 ● mergeable · ✕ conflicting · ⭘ unknown
 
-🚧 working · 🔍 self review · 🤔 needs decision · ⛔ blocked · 👀 review requested · ✅ approved · 🥞 stacked · 👣️ feature · 📝 draft
+🚧 working · 🔍 self review · 🤔 needs decision · 🧪 needs testing · ⛔ blocked · 👀 review requested · ✅ approved · 🥞 stacked · 👣️ feature · 📝 draft
 <!-- pr-tree:end -->
 
 Outro.

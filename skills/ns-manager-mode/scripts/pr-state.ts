@@ -42,6 +42,7 @@ const STATES = new Map<string, State>([
 	["working", { label: LABELS.working.name, draft: true }],
 	["self review", { label: LABELS.selfReview.name, draft: true }],
 	["needs decision", { label: LABELS.needsDecision.name, draft: true }],
+	["needs testing", { label: LABELS.needsTesting.name, draft: true }],
 	["blocked", { label: LABELS.blocked.name, draft: undefined }],
 	["review requested", { label: LABELS.reviewRequested.name, draft: false }],
 ]);

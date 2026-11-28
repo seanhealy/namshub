@@ -26,6 +26,9 @@ codemod can't regenerate.
   alone. `self review` means the manager or an agent is still working on the
   PR; once the reviews are done and nothing is left for the manager, it moves
   to `review requested` even while CI runs, and back to `working` if CI fails.
+  After the reviews, a PR goes to `needs testing` only when the agents couldn't
+  test something themselves, and the PR's "Checked" section names what wasn't
+  tested. Otherwise it goes to `review requested`.
 - **Stack sections stay current.** Whenever a PR is opened, retargeted or
   merged, refresh each open PR's Stack section with `pr-describe`.
 - **A fresh reviewer before `review requested`.** A different agent reviews
@@ -68,7 +71,7 @@ keeping the scripts' rules.
   labels. A PR with no labels has no `labels` key. `issue_read` `get_labels`
   fails on PRs. Refuse a closed or merged PR.
 - **Draft next,** with `update_pull_request` `draft`: true for `working`,
-  `self review` and `needs decision`, false for `review requested`, untouched
+  `self review`, `needs decision` and `needs testing`, false for `review requested`, untouched
   for `blocked`. Both directions work.
 - **Labels last.** `issue_write` `update` with `labels` replaces the whole list,
   so write it complete: every non-state label kept, the one new state label,
