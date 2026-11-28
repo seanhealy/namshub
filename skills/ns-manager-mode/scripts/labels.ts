@@ -29,6 +29,11 @@ export const LABELS = {
 		color: "FFEDEC",
 		description: "Blocked on something outside this PR",
 	},
+	onHold: {
+		name: "⏸️ on hold",
+		color: "EEEEEE",
+		description: "Set aside for now; not blocked, just de-prioritized",
+	},
 	reviewRequested: {
 		name: "👀 review requested",
 		color: "E8F4FE",
