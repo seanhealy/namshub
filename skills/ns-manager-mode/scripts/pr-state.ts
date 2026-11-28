@@ -14,10 +14,13 @@
 // another branch rather than the default one, and feature says its head branch
 // starts with `feature/`, so the tool keeps both in step on every run.
 //
+// A label the repo lacks is created from its entry in labels.ts, so a new repo
+// or a new label needs no setup first.
+//
 // Constrained by construction: each write is one hardcoded GraphQL mutation
 // checked against a local allowlist, with user input only ever filling
-// variables. It touches state labels, the stacked and feature labels, and
-// draft status, nothing else.
+// variables. It touches state labels, the stacked and feature labels, creating
+// those labels, and draft status, nothing else.
 
 import type { MutationVariables, PullRequestState } from "./gh-lib.ts";
 import {
@@ -33,30 +36,34 @@ import {
 } from "./gh-lib.ts";
 import { LABELS } from "./labels.ts";
 
+// A label as labels.ts defines it, enough to create it when the repo lacks it.
+type LabelDefinition = { name: string; color: string; description: string };
+
 // A settable state: its label, and whether the PR should be a draft while in
 // it. An undefined draft leaves the PR's draft status as it is.
-type State = { label: string; draft: boolean | undefined };
+type State = { label: LabelDefinition; draft: boolean | undefined };
 
 // Each settable state by the plain words the command line takes.
 const STATES = new Map<string, State>([
-	["working", { label: LABELS.working.name, draft: true }],
-	["self review", { label: LABELS.selfReview.name, draft: true }],
-	["needs decision", { label: LABELS.needsDecision.name, draft: true }],
-	["blocked", { label: LABELS.blocked.name, draft: undefined }],
-	["review requested", { label: LABELS.reviewRequested.name, draft: false }],
+	["working", { label: LABELS.working, draft: true }],
+	["self review", { label: LABELS.selfReview, draft: true }],
+	["needs decision", { label: LABELS.needsDecision, draft: true }],
+	["blocked", { label: LABELS.blocked, draft: undefined }],
+	["review requested", { label: LABELS.reviewRequested, draft: false }],
 ]);
 
 // State labels the tool clears but never sets.
 const REMOVE_ONLY_LABELS = new Set([LABELS.approved.name]);
 
 const STATE_LABELS = new Set([
-	...[...STATES.values()].map((state) => state.label),
+	...[...STATES.values()].map((state) => state.label.name),
 	...REMOVE_ONLY_LABELS,
 ]);
 
 const FEATURE_BRANCH_PREFIX = "feature/";
 
 const ALLOWED_MUTATIONS = new Set([
+	"createLabel",
 	"addLabelsToLabelable",
 	"removeLabelsFromLabelable",
 	"convertPullRequestToDraft",
@@ -90,6 +97,7 @@ type PullRequestNode = {
 type PullRequest = Omit<PullRequestNode, "labels"> & {
 	labels: Label[];
 	defaultBranch: string;
+	repositoryId: string;
 	repositoryLabels: Label[];
 };
 
@@ -106,8 +114,8 @@ const pullRequest = readPullRequest(repo, prNumber);
 if (nextState) {
 	setState(pullRequest, nextState);
 }
-syncLabel(pullRequest, LABELS.stacked.name, isStacked(pullRequest));
-syncLabel(pullRequest, LABELS.feature.name, isFeature(pullRequest));
+syncLabel(pullRequest, LABELS.stacked, isStacked(pullRequest));
+syncLabel(pullRequest, LABELS.feature, isFeature(pullRequest));
 report(readPullRequest(repo, prNumber));
 
 // Checks and the draft change come first: draft is the call GitHub is likeliest
@@ -116,8 +124,9 @@ function setState(pullRequest: PullRequest, state: State) {
 	if (pullRequest.state !== "OPEN") {
 		fail(`#${pullRequest.number} is ${pullRequest.state.toLowerCase()}`);
 	}
-	const { label: labelName, draft } = state;
-	const label = findRepositoryLabel(pullRequest, labelName);
+	const { label: definition, draft } = state;
+	const labelName = definition.name;
+	const label = findOrCreateLabel(pullRequest, definition);
 
 	if (draft === true && !pullRequest.isDraft) {
 		convertToDraft(pullRequest.id);
@@ -143,13 +152,13 @@ function setState(pullRequest: PullRequest, state: State) {
 // Keeps a label that is not a state on the PR exactly when it applies.
 function syncLabel(
 	pullRequest: PullRequest,
-	labelName: string,
+	definition: LabelDefinition,
 	applies: boolean,
 ) {
 	if (pullRequest.state !== "OPEN") {
 		return;
 	}
-	const label = findRepositoryLabel(pullRequest, labelName);
+	const label = findOrCreateLabel(pullRequest, definition);
 	const has = pullRequest.labels.some((current) => current.name === label.name);
 	if (applies && !has) {
 		addLabels(pullRequest.id, [label.id]);
@@ -166,14 +175,15 @@ function isFeature(pullRequest: PullRequest) {
 	return pullRequest.headRefName.startsWith(FEATURE_BRANCH_PREFIX);
 }
 
-function findRepositoryLabel(pullRequest: PullRequest, labelName: string) {
-	const label = pullRequest.repositoryLabels.find(
-		(candidate) => candidate.name === labelName,
+function findOrCreateLabel(
+	pullRequest: PullRequest,
+	definition: LabelDefinition,
+) {
+	return (
+		pullRequest.repositoryLabels.find(
+			(candidate) => candidate.name === definition.name,
+		) ?? createLabel(pullRequest.repositoryId, definition)
 	);
-	if (!label) {
-		fail(`the repo has no "${labelName}" label`);
-	}
-	return label;
 }
 
 function report(pullRequest: PullRequest) {
@@ -212,6 +222,7 @@ function readPullRequest(repo: string, pr: number): PullRequest {
 	const query = `
 		query ($owner: String!, $name: String!, $number: Int!) {
 			repository(owner: $owner, name: $name) {
+				id
 				pullRequest(number: $number) {
 					id
 					number
@@ -243,6 +254,7 @@ function readPullRequest(repo: string, pr: number): PullRequest {
 	) as {
 		data: {
 			repository: {
+				id: string;
 				pullRequest: PullRequestNode | null;
 				defaultBranchRef: { name: string };
 				labels: { nodes: Label[] };
@@ -257,8 +269,37 @@ function readPullRequest(repo: string, pr: number): PullRequest {
 		...repository.pullRequest,
 		labels: repository.pullRequest.labels.nodes,
 		defaultBranch: repository.defaultBranchRef.name,
+		repositoryId: repository.id,
 		repositoryLabels: repository.labels.nodes,
 	};
+}
+
+function createLabel(
+	repositoryId: string,
+	{ name, color, description }: LabelDefinition,
+) {
+	const response = runMutation(
+		`
+		mutation (
+			$repositoryId: ID!
+			$name: String!
+			$color: String!
+			$description: String!
+		) {
+			createLabel(
+				input: {
+					repositoryId: $repositoryId
+					name: $name
+					color: $color
+					description: $description
+				}
+			) {
+				label { id name }
+			}
+		}`,
+		{ repositoryId, name, color, description },
+	) as { data: { createLabel: { label: Label } } };
+	return response.data.createLabel.label;
 }
 
 function addLabels(labelableId: string, labelIds: string[]) {
