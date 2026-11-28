@@ -27,7 +27,10 @@ codemod can't regenerate.
   PR; once the reviews are done and nothing is left for the manager, it moves
   to `review requested` even while CI runs, or to `needs testing` when the
   agents couldn't test something themselves (the PR's "Checked" section names
-  what). Either way it goes back to `working` if CI fails.
+  what). Either way it goes back to `working` if CI fails. `on hold` means set
+  aside for now: not blocked, just de-prioritized. The manager sets it, and
+  takes a PR off it, only on The Operator's word, and doesn't work a PR that's
+  on hold.
 - **Stack sections stay current.** Whenever a PR is opened, retargeted or
   merged, refresh each open PR's Stack section with `pr-describe`.
 - **A fresh reviewer before `review requested`.** A different agent reviews
@@ -72,7 +75,8 @@ keeping the scripts' rules.
   fails on PRs. Refuse a closed or merged PR.
 - **Draft next,** with `update_pull_request` `draft`: true for `working`,
   `self review`, `needs decision` and `needs testing`, false for
-  `review requested`, untouched for `blocked`. Both directions work.
+  `review requested`, untouched for `blocked` and `on hold`. Both directions
+  work.
 - **Labels last.** `issue_write` `update` with `labels` replaces the whole list,
   so write it complete: every non-state label kept, the one new state label,
   `🥞 stacked` when the base isn't `main`, `👣️ feature` (U+FE0F after the

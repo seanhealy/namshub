@@ -11,7 +11,7 @@ const SCRIPT = join(import.meta.dirname, "pr-tree.ts");
 
 const LEGEND = [
 	"● mergeable · ✕ conflicting · ⭘ unknown",
-	"🚧 working · 🔍 self review · 🤔 needs decision · 🧪 needs testing · ⛔ blocked · 👀 review requested · ✅ approved · 🥞 stacked · 👣️ feature · 📝 draft",
+	"🚧 working · 🔍 self review · 🤔 needs decision · 🧪 needs testing · ⛔ blocked · ⏸️ on hold · 👀 review requested · ✅ approved · 🥞 stacked · 👣️ feature · 📝 draft",
 ];
 
 describe("pr-tree", () => {
@@ -68,6 +68,12 @@ describe("pr-tree", () => {
 			];
 
 			assert.match(lines(runTree(pullRequests))[1], /🧪$/);
+		});
+
+		it("shows the on hold label as its emoji", () => {
+			pullRequests = [buildPullRequest({ number: 1, labels: ["⏸️ on hold"] })];
+
+			assert.match(lines(runTree(pullRequests))[1], /⏸️$/);
 		});
 
 		it("marks conflicting and unknown PRs", () => {
