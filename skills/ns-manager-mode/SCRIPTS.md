@@ -32,8 +32,8 @@ pr-state.ts 137 review-requested   # set a state
 ```
 
 `✅ approved` is The Operator's: the script removes it when the state moves on
-and never adds it. It also keeps `🥞 stacked` on PRs whose base isn't the
-default branch and `👣️ feature` on PRs whose head starts with `feature/`. It
+and never adds it. It also keeps `🥞 stacked` on PRs whose base is another
+open PR's head branch and `👣️ feature` on PRs whose head starts with `feature/`. It
 refuses closed and merged PRs.
 
 ## pr-tree

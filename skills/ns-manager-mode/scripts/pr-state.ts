@@ -11,7 +11,7 @@
 // state moves on but never add it.
 //
 // `🥞 stacked` and `👣️ feature` are not states. Stacked says the PR's base is
-// another branch rather than the default one, and feature says its head branch
+// the head branch of another open PR, and feature says its head branch
 // starts with `feature/`, so the tool keeps both in step on every run.
 //
 // Constrained by construction: each write is one hardcoded GraphQL mutation
@@ -91,7 +91,7 @@ type PullRequestNode = {
 
 type PullRequest = Omit<PullRequestNode, "labels"> & {
 	labels: Label[];
-	defaultBranch: string;
+	openHeadBranches: string[];
 	repositoryLabels: Label[];
 };
 
@@ -161,7 +161,7 @@ function syncLabel(
 }
 
 function isStacked(pullRequest: PullRequest) {
-	return pullRequest.baseRefName !== pullRequest.defaultBranch;
+	return pullRequest.openHeadBranches.includes(pullRequest.baseRefName);
 }
 
 function isFeature(pullRequest: PullRequest) {
@@ -224,7 +224,9 @@ function readPullRequest(repo: string, pr: number): PullRequest {
 					headRefName
 					labels(first: 100) { nodes { id name } }
 				}
-				defaultBranchRef { name }
+				openPullRequests: pullRequests(states: OPEN, first: 100) {
+					nodes { headRefName }
+				}
 				labels(first: 100) { nodes { id name } }
 			}
 		}`;
@@ -246,7 +248,7 @@ function readPullRequest(repo: string, pr: number): PullRequest {
 		data: {
 			repository: {
 				pullRequest: PullRequestNode | null;
-				defaultBranchRef: { name: string };
+				openPullRequests: { nodes: { headRefName: string }[] };
 				labels: { nodes: Label[] };
 			};
 		};
@@ -258,7 +260,9 @@ function readPullRequest(repo: string, pr: number): PullRequest {
 	return {
 		...repository.pullRequest,
 		labels: repository.pullRequest.labels.nodes,
-		defaultBranch: repository.defaultBranchRef.name,
+		openHeadBranches: repository.openPullRequests.nodes.map(
+			(openPullRequest) => openPullRequest.headRefName,
+		),
 		repositoryLabels: repository.labels.nodes,
 	};
 }

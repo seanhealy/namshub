@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { LABELS } from "./labels.ts";
 import type { PullRequest } from "./pr-tree.ts";
 
 export function buildPullRequest(
@@ -33,9 +34,9 @@ export function buildPullRequest(
 }
 
 // Runs node with a stand-in `gh` first on the PATH. It lists the PRs given,
-// answers a read of one PR's body with its edited body if it has one, refuses
-// the write to the refused PR id, and logs each call's command and variables
-// for `calls`.
+// answers a read of one PR with its edited body if it has one (each label's id
+// is its name), refuses the write to the refused PR id, and logs each call's
+// command and variables for `calls`.
 export function runWithStandInGitHub(
 	pullRequests: PullRequest[],
 	args: string[],
@@ -48,7 +49,15 @@ export function runWithStandInGitHub(
 	try {
 		writeFileSync(
 			join(bin, "stand-in.json"),
-			JSON.stringify({ pullRequests, editedBodies, refusedWrite }),
+			JSON.stringify({
+				pullRequests,
+				editedBodies,
+				refusedWrite,
+				repositoryLabels: Object.values(LABELS).map(({ name }) => ({
+					id: name,
+					name,
+				})),
+			}),
 		);
 		writeFileSync(join(bin, "gh"), STAND_IN_GH);
 		chmodSync(join(bin, "gh"), 0o755);
@@ -70,7 +79,7 @@ const STAND_IN_GH = [
 	"#!/usr/bin/env node",
 	'const { appendFileSync, readFileSync } = require("node:fs");',
 	"const args = process.argv.slice(2);",
-	'const { pullRequests, editedBodies, refusedWrite } = JSON.parse(readFileSync(`${__dirname}/stand-in.json`, "utf8"));',
+	'const { pullRequests, editedBodies, refusedWrite, repositoryLabels } = JSON.parse(readFileSync(`${__dirname}/stand-in.json`, "utf8"));',
 	"const variables = Object.fromEntries(",
 	'\targs.filter((arg, index) => ["-f", "-F"].includes(args[index - 1]))',
 	'\t\t.map((arg) => [arg.slice(0, arg.indexOf("=")), arg.slice(arg.indexOf("=") + 1)]),',
@@ -83,9 +92,11 @@ const STAND_IN_GH = [
 	'} else if (command === "pr list") {',
 	"\tanswer(pullRequests);",
 	'} else if (variables.query.trim().startsWith("query")) {',
-	"\tconst { id, number, body } = pullRequests.find((pr) => pr.number === Number(variables.number));",
-	"\tanswer({ data: { repository: { pullRequest: { id, body: editedBodies[number] ?? body } } } });",
-	"} else if (variables.pullRequestId === refusedWrite) {",
+	"\tconst pr = pullRequests.find((pr) => pr.number === Number(variables.number));",
+	'\tconst pullRequest = { ...pr, state: "OPEN", body: editedBodies[pr.number] ?? pr.body, labels: { nodes: pr.labels.map(({ name }) => ({ id: name, name })) } };',
+	"\tconst openPullRequests = { nodes: pullRequests.map(({ headRefName }) => ({ headRefName })) };",
+	"\tanswer({ data: { repository: { pullRequest, openPullRequests, labels: { nodes: repositoryLabels } } } });",
+	"} else if (refusedWrite && variables.pullRequestId === refusedWrite) {",
 	'\tprocess.stderr.write("write refused\\n");',
 	"\tprocess.exit(1);",
 	"} else {",
