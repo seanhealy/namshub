@@ -6,7 +6,6 @@
 // that emoji; the legend names every mark and label the scripts know. Branch
 // labels (feature, stacked) print after the state.
 
-import { fileURLToPath } from "node:url";
 import type { Mergeable } from "./gh-lib.ts";
 import {
 	execGitHub,
@@ -77,7 +76,7 @@ label.
 its description between pr-tree:start and pr-tree:end markers, with every PR
 linked. It only prints; it never edits the PR.`;
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
 	const { values, positionals } = parseCommandLine(USAGE, {
 		repo: repoOption,
 		description: { type: "string" },

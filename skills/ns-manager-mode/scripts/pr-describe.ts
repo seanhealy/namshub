@@ -12,7 +12,6 @@
 // user input only ever filling variables. Because it writes to GitHub, keep it
 // behind a permission prompt.
 
-import { fileURLToPath } from "node:url";
 import {
 	execGitHub,
 	fail,
@@ -52,7 +51,7 @@ write gh refuses, with gh's error.
 
 --dry-run prints what it would do and writes nothing.`;
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
 	const { values, positionals } = parseCommandLine(USAGE, {
 		repo: repoOption,
 		"dry-run": { type: "boolean" },
