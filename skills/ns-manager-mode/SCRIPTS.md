@@ -36,6 +36,10 @@ and never adds it. It also keeps `🥞 stacked` on PRs whose base isn't the
 default branch and `👣️ feature` on PRs whose head starts with `feature/`. It
 refuses closed and merged PRs.
 
+A label the repo lacks is created from its entry in `labels.ts` (name, colour,
+description) before it is used. Its writes are state, stacked and feature
+labels, creating those labels, and draft status.
+
 ## pr-tree
 
 Open PRs as a tree nested by base branch, each with its mergeability mark
