@@ -79,7 +79,7 @@ keeping the scripts' rules.
   work.
 - **Labels last.** `issue_write` `update` with `labels` replaces the whole list,
   so write it complete: every non-state label kept, the one new state label,
-  `🥞 stacked` when the base isn't `main`, `👣️ feature` (U+FE0F after the
+  `🥞 stacked` when the base is another open PR's head branch, `👣️ feature` (U+FE0F after the
   footprints) when the head starts with `feature/`. Drop `✅ approved` and any
   other state label; never add `approved`. Read it back.
 - **The tree.** `list_pull_requests` (open, `fields` for number, draft, labels,
