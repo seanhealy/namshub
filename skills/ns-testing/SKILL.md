@@ -66,7 +66,8 @@ describe("when it builds a sandwich", () => {
 Use `it`, not `test`. Third person, present tense, no "should": "returns the
 order's details", not "should fetch the order from the database". Name the
 behaviour, not the call that produces it: "shows a success message", not
-"calls showToast".
+"calls showToast". See the Testing Library
+[guiding principles](https://testing-library.com/docs/guiding-principles).
 
 ## One Behaviour per Test
 
@@ -86,6 +87,12 @@ A unit test tests one unit. Fake a dependency when the real one would add setup
 or complexity to the test, and checking that the unit called it correctly is
 fine. When the real thing is cheap, like es-toolkit or a pure helper, let it
 run, and trust it: don't test its behaviour from here.
+
+> Mock-based tests are more coupled to the interfaces in your system, while
+> classical tests are more coupled to the implementation of an object's
+> collaborators.
+>
+> [Thoughts on Mocking](https://web.archive.org/web/20220612005103/http://myronmars.to/n/dev-blog/2012/06/thoughts-on-mocking)
 
 ## Build Data With Factories
 
