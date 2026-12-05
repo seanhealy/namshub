@@ -1,3 +1,4 @@
+#!/usr/bin/env tsx
 import { execFileSync } from "node:child_process";
 import {
 	cpSync,
@@ -11,7 +12,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const namshubRepository = "https://github.com/seanhealy/namshub";
 // Also finds blocks marked nam-shub, the name before the rename. Remove the
@@ -96,7 +96,7 @@ function moveUnprefixedSkills(claude: string) {
 	});
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
 	const { previous, commit, skills } = nsSync(process.cwd());
 	if (previous === commit) {
 		console.log(`namshub is already at ${commit}.`);
