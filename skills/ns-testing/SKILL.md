@@ -99,6 +99,10 @@ run, and trust it: don't test its behaviour from here.
 Factories, not fixtures. A factory fills in what the test doesn't care about;
 the test sets what it does.
 
+Tests use made-up data only. Never put production or personal data in a test, a
+factory or a fixture: no real names, emails, addresses or database dumps. Use
+obviously fake values such as `jane@example.com`.
+
 ```ts
 it("skips payment for free orders", () => {
 	const order = buildOrder({ total: 0 });
