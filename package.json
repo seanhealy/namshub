@@ -1,0 +1,9 @@
+{
+	"name": "namshub",
+	"type": "module",
+	"bin": "skills/ns-sync/ns-sync.ts",
+	"files": ["skills/ns-sync/ns-sync.ts"],
+	"dependencies": {
+		"tsx": "^4"
+	}
+}
