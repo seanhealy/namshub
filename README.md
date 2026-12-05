@@ -16,7 +16,8 @@ Set up namshub: read `skills/ns-sync/SKILL.md` in `seanhealy/namshub` and follow
 
 After that, ask for the `ns-sync` skill in the repo to update it. A repo synced
 before the `ns-` prefix runs the skill's first-time command once. To run the
-sync yourself, run `npx github:seanhealy/namshub` from the repo root, with Node 22.18 or later.
+sync yourself, run `npx github:seanhealy/namshub` from the repo root, with Node
+22.18 or later.
 
 `node --test` runs the tests. Each test sits next to the code it tests. Test
 files and shared test helpers are any file with `.test.` in its name, with
